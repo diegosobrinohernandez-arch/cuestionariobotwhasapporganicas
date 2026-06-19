@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Tu Asistente de WhatsApp · Cuestionario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:         #0C0E09;
+    --bg2:        #111409;
+    --bg3:        #161A0E;
+    --green:      #2D6228;
+    --green-mid:  #3D7A33;
+    --green-light:#5A9E4E;
+    --gold:       #C49A28;
+    --gold-light: #D4AE4A;
+    --cream:      #E8E0CC;
+    --muted:      #7A7A68;
+    --border:     rgba(196,154,40,0.2);
+    --radius:     14px;
+    --input-h:    52px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  #app {
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    flex-shrink: 0;
+    padding: 16px 24px 12px;
+    background: var(--bg);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .topbar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .topbar-title {
+    font-family: 'Cormorant', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--cream);
+    letter-spacing: 0.01em;
+  }
+
+  .topbar-counter {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--gold));
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  /* ── SCREENS ── */
+  .screens {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    padding: 32px 24px 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(40px);
+    transition: opacity 0.35s cubic-bezier(0.16,1,0.3,1), transform 0.35s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateX(0);
+  }
+
+  .screen.exit {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+
+  /* ── INTRO SCREEN ── */
+  .intro-badge {
+    display: inline-block;
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 5px 14px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    background: rgba(196,154,40,0.06);
+    align-self: flex-start;
+  }
+
+  .intro-title {
+    font-family: 'Cormorant', serif;
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--cream);
+    margin-bottom: 20px;
+  }
+
+  .intro-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .intro-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.85;
+    margin-bottom: 32px;
+  }
+
+  .intro-time {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: rgba(45,98,40,0.12);
+    border: 1px solid rgba(45,98,40,0.3);
+    border-radius: var(--radius);
+    margin-bottom: 40px;
+  }
+
+  .intro-time span:first-child { font-size: 22px; }
+
+  .intro-time-text {
+    font-size: 13px;
+    color: #9ABF96;
+    line-height: 1.5;
+  }
+
+  .intro-time-text strong { color: var(--cream); font-weight: 600; }
+
+  /* ── QUESTION ── */
+  .q-block {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--green-light);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .q-title {
+    font-family: 'Cormorant', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--cream);
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+
+  .q-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  /* ── OPTIONS ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--bg3);
+    border: 1.5px solid rgba(255,255,255,0.07);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 52px;
+    user-select: none;
+  }
+
+  .opt:active { transform: scale(0.98); }
+
+  .opt.selected {
+    background: rgba(45,98,40,0.2);
+    border-color: var(--green-mid);
+  }
+
+  .opt-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .opt.selected .opt-check {
+    background: var(--green-mid);
+    border-color: var(--green-mid);
+  }
+
+  .opt-check svg { display: none; }
+  .opt.selected .opt-check svg { display: block; }
+
+  .opt-check-square {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .opt.selected .opt-check-square {
+    background: var(--green-mid);
+    border-color: var(--green-mid);
+  }
+
+  .opt-check-square svg { display: none; }
+  .opt.selected .opt-check-square svg { display: block; }
+
+  .opt-label {
+    font-size: 14px;
+    color: var(--cream);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .opt.selected .opt-label { font-weight: 500; }
+
+  /* ── TEXT INPUT ── */
+  .text-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1.5px solid rgba(255,255,255,0.07);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease;
+    resize: none;
+    min-height: var(--input-h);
+  }
+
+  .text-input:focus {
+    border-color: var(--green-mid);
+  }
+
+  .text-input::placeholder { color: var(--muted); }
+
+  .text-input.large {
+    min-height: 220px;
+  }
+
+  .char-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  .num-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1.5px solid rgba(255,255,255,0.07);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s ease;
+    -moz-appearance: textfield;
+    text-align: center;
+  }
+
+  .num-input::-webkit-outer-spin-button,
+  .num-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .num-input:focus { border-color: var(--green-mid); }
+  .num-input::placeholder { color: var(--muted); font-size: 16px; font-weight: 400; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    flex-shrink: 0;
+    padding: 12px 24px 28px;
+    background: var(--bg);
+    border-top: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn-back {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .btn-back:active { transform: scale(0.95); }
+  .btn-back:disabled { opacity: 0.3; cursor: default; }
+
+  .btn-next {
+    flex: 1;
+    height: 52px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--green), var(--green-mid));
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-next:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-next:disabled { opacity: 0.35; cursor: default; }
+
+  .btn-next.gold {
+    background: linear-gradient(135deg, #9B6200, var(--gold));
+  }
+
+  .btn-skip {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 6px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ── FINAL SCREEN ── */
+  .final-wrap {
+    text-align: center;
+    padding-top: 20px;
+  }
+
+  .final-icon { font-size: 52px; margin-bottom: 20px; }
+
+  .final-title {
+    font-family: 'Cormorant', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .final-sub {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 32px;
+  }
+
+  .btn-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: #25D366;
+    border: none;
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    text-decoration: none;
+    margin-bottom: 12px;
+  }
+
+  .btn-whatsapp:active { opacity: 0.85; }
+
+  /* ── GRAIN ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar" id="topbar" style="display:none">
+    <div class="topbar-row">
+      <div class="topbar-title">Tu Asistente de WhatsApp</div>
+      <div class="topbar-counter" id="counter">1 / 31</div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress" style="width:3%"></div>
+    </div>
+  </div>
+
+  <div class="screens" id="screens"></div>
+
+  <div class="bottom-nav" id="bottom-nav">
+    <button class="btn-back" id="btn-back" onclick="goBack()" disabled>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <button class="btn-next" id="btn-next" onclick="goNext()">Comenzar</button>
+  </div>
+</div>
+
+<script>
+// ─── PREGUNTAS ────────────────────────────────────────────────────────────
+const BLOQUE = {
+  A: "Quién eres y cómo hablas",
+  B: "Filosofía de la orgánica",
+  C: "Cómo presentas tu caza",
+  D: "Cómo cualificarías tú a mano",
+  E: "Información práctica",
+  F: "Cuando no hay sitio",
+  G: "Cómo cierras una venta",
+  H: "Fidelización en tus palabras",
+  I: "Límites del asistente"
+};
+
+const questions = [
+  // ── A — Quién eres y cómo hablas
+  { id: 1,  block: "A", type: "text",   q: "¿Cómo se llama vuestra orgánica?", placeholder: "Nombre de la orgánica", optional: false },
+  { id: 2,  block: "A", type: "text",   q: "¿Cómo te llamas y qué papel tienes en la orgánica?", placeholder: "Ej: Juan, soy el organizador principal", optional: false },
+  { id: 3,  block: "A", type: "textarea_large", q: "Preséntate como si le estuvieras hablando por primera vez a un cazador que no os conoce de nada. Escribe tal cual hablarías tú, sin pensarlo mucho.", placeholder: "Ej: Hola, soy Juan, llevo organizando monterías en la zona de... desde hace... Lo que más me gusta de esto es...", optional: false },
+
+  // ── B — Filosofía de la orgánica
+  { id: 4,  block: "B", type: "textarea_large", q: "¿Cuál dirías que es la filosofía de tu orgánica? Lo que os diferencia, lo que de verdad os importa cuando organizáis una montería. Escríbelo con tus propias palabras, tal cual lo dirías.", placeholder: "Ej: Para nosotros una montería no es solo cazar, es...", optional: false },
+  { id: 5,  block: "B", type: "textarea_large", q: "Si tuvieras que resumir en una sola frase por qué alguien debería cazar con vosotros y no con otra orgánica, ¿qué dirías?", placeholder: "Escribe la frase tal cual la dirías", optional: false },
+
+  // ── C — Cómo presentas tu caza
+  { id: 6,  block: "C", type: "textarea_large", q: "Describe una de vuestras monterías como si se la estuvieras contando a un amigo cazador. El sitio, cómo es la jornada, qué se puede esperar.", placeholder: "Ej: La de [finca] es una de mis favoritas, está en...", optional: false },
+  { id: 7,  block: "C", type: "text",   q: "¿Qué especies cazáis principalmente?", placeholder: "Ej: jabalí, ciervo, corzo", optional: false },
+  { id: 8,  block: "C", type: "textarea_large", q: "¿Hay algo en concreto que os haga especiales o distintos — una finca, una tradición, una forma de organizar la jornada? Cuéntalo como lo contarías tú.", placeholder: "Escribe libremente", optional: true },
+
+  // ── D — Cómo cualificarías tú a mano
+  { id: 9,  block: "D", type: "textarea_large", q: "Cuando un cazador nuevo te escribe por WhatsApp por primera vez, ¿qué le preguntas tú normalmente? Escribe las preguntas tal cual las harías, en orden.", placeholder: "Ej: Primero le pregunto si busca montería o rececho, luego...", optional: false },
+  { id: 10, block: "D", type: "textarea_large", q: "¿Hay alguna pregunta que SIEMPRE haces antes de aceptar a alguien o de ofrecerle un puesto? Algo que para ti es importante saber.", placeholder: "Escribe libremente", optional: true },
+
+  // ── E — Información práctica
+  { id: 11, block: "E", type: "textarea_large", q: "¿Qué incluye normalmente el precio de un puesto? Y qué NO incluye, si hay algo que el cazador tenga que saber de antemano.", placeholder: "Ej: El precio incluye el puesto y el secretariado, no incluye...", optional: false },
+  { id: 12, block: "E", type: "textarea_large", q: "¿Hay alguna norma o algo importante que todo cazador nuevo debería saber antes de venir? (seguridad, equipamiento, puntualidad, etc.)", placeholder: "Escribe libremente", optional: true },
+  { id: 13, block: "E", type: "text",   q: "¿En qué provincia o zona operáis principalmente?", placeholder: "Ej: Ciudad Real, Toledo", optional: false },
+
+  // ── F — Cuando no hay sitio
+  { id: 14, block: "F", type: "textarea_large", q: "Cuando alguien te pregunta por una fecha y no tienes puestos libres, ¿qué le dices normalmente? Escribe tal cual se lo dirías a esa persona.", placeholder: "Ej: Pues mira, para esa fecha ya no tengo pero...", optional: false },
+
+  // ── G — Cómo cierras una venta
+  { id: 15, block: "G", type: "textarea_large", q: "Cuando un cazador ya está decidido y toca pasar a la reserva, ¿cómo se lo planteas? Escribe el mensaje tal cual lo mandarías tú.", placeholder: "Ej: Perfecto, pues para reservar el puesto necesito que...", optional: false },
+
+  // ── H — Fidelización en tus palabras
+  { id: 16, block: "H", type: "textarea_large", q: "¿Qué le dirías a un cazador justo después de que haya estado en una de vuestras monterías? Escribe el mensaje tal cual se lo mandarías.", placeholder: "Escribe libremente", optional: false },
+  { id: 17, block: "H", type: "textarea_large", q: "¿Y a alguien que mostró interés pero al final no pudo venir a una montería en concreto? ¿Qué le dirías para que no se pierda el contacto con vosotros?", placeholder: "Escribe libremente", optional: true },
+
+  // ── I — Límites del asistente
+  { id: 18, block: "I", type: "textarea_large", q: "¿Hay algo que NUNCA quieres que conteste un asistente automático y que siempre tenga que pasarte a ti directamente?", placeholder: "Ej: Temas de precio especial, quejas, gente que pida cambios de fecha...", optional: false },
+  { id: 19, block: "I", type: "textarea_large", q: "Por último — ¿hay alguna expresión, palabra o forma de hablar que uses mucho y que te gustaría que el asistente usara también, para que suene a ti de verdad?", placeholder: "Escribe libremente", optional: true },
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────
+let current = -1; // -1 = intro
+let answers = {};
+const TOTAL = questions.length;
+
+// ─── RENDER ───────────────────────────────────────────────────────────────
+function init() {
+  renderIntro();
+  renderQuestions();
+  renderFinal();
+  showScreen(-1);
+}
+
+function renderIntro() {
+  const el = document.createElement('div');
+  el.className = 'screen';
+  el.id = 'screen--1';
+  el.innerHTML = `
+    <div class="intro-badge">Tu asistente de WhatsApp</div>
+    <h1 class="intro-title">Que escriba<br>como hablas<br><em>tú de verdad</em></h1>
+    <p class="intro-desc">Vamos a montar el asistente de WhatsApp de vuestra orgánica, y para que suene auténtico necesito que me cuentes las cosas con tus propias palabras — tal cual las escribirías tú a un cazador.</p>
+    <div class="intro-time">
+      <span>✍️</span>
+      <div class="intro-time-text"><strong>Tómate tu tiempo.</strong> Algunas preguntas piden que escribas con calma — cuanto más natural y real, mejor va a quedar el asistente.</div>
+    </div>
+  `;
+  document.getElementById('screens').appendChild(el);
+}
+
+function renderQuestions() {
+  questions.forEach((q, i) => {
+    const el = document.createElement('div');
+    el.className = 'screen';
+    el.id = `screen-${i}`;
+
+    let inputHtml = '';
+
+    if (q.type === 'single') {
+      inputHtml = `<div class="options">` +
+        q.opts.map((o, oi) => `
+          <div class="opt" data-qi="${i}" data-oi="${oi}" onclick="selectSingle(${i},${oi})">
+            <div class="opt-check">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="opt-label">${o}</span>
+          </div>`).join('') + `</div>`;
+
+    } else if (q.type === 'multi') {
+      inputHtml = `<div class="options">` +
+        q.opts.map((o, oi) => `
+          <div class="opt" data-qi="${i}" data-oi="${oi}" onclick="toggleMulti(${i},${oi})">
+            <div class="opt-check-square">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="opt-label">${o}</span>
+          </div>`).join('') + `</div>`;
+
+    } else if (q.type === 'number') {
+      inputHtml = `<input type="number" class="num-input" id="input-${i}" placeholder="${q.placeholder}" inputmode="numeric" oninput="onTextInput(${i})" onblur="onTextInput(${i})">`;
+
+    } else if (q.type === 'textarea') {
+      inputHtml = `<textarea class="text-input" id="input-${i}" rows="4" placeholder="${q.placeholder}" oninput="onTextInput(${i})"></textarea>`;
+
+    } else if (q.type === 'textarea_large') {
+      inputHtml = `<textarea class="text-input large" id="input-${i}" rows="9" placeholder="${q.placeholder}" oninput="onTextInput(${i})"></textarea><div class="char-hint">Escribe tal cual lo dirías tú — cuanto más natural, mejor queda el asistente.</div>`;
+
+    } else {
+      inputHtml = `<input type="text" class="text-input" id="input-${i}" placeholder="${q.placeholder}" oninput="onTextInput(${i})">`;
+    }
+
+    const skipHtml = q.optional ? `<div class="btn-skip" onclick="skipQuestion(${i})">Omitir esta pregunta</div>` : '';
+
+    el.innerHTML = `
+      <div class="q-block">${BLOQUE[q.block]}</div>
+      <h2 class="q-title">${q.q}</h2>
+      ${q.hint ? `<p class="q-hint">${q.hint}</p>` : ''}
+      ${inputHtml}
+      ${skipHtml}
+    `;
+    document.getElementById('screens').appendChild(el);
+  });
+}
+
+function renderFinal() {
+  const el = document.createElement('div');
+  el.className = 'screen';
+  el.id = `screen-final`;
+  el.innerHTML = `
+    <div class="final-wrap">
+      <div class="final-icon">🦌</div>
+      <h2 class="final-title">Listo.<br>Gracias por contarlo con calma.</h2>
+      <p class="final-sub">Pulsa el botón para enviarme todo por WhatsApp. Con esto monto el asistente para que hable de verdad como tú.</p>
+      <a class="btn-whatsapp" id="wa-btn" href="#" onclick="sendWhatsApp()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.556 4.116 1.528 5.845L0 24l6.336-1.508A11.933 11.933 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.794 9.794 0 01-5.003-1.373l-.36-.214-3.727.977.994-3.634-.234-.374A9.794 9.794 0 012.182 12c0-5.42 4.398-9.818 9.818-9.818 5.42 0 9.818 4.398 9.818 9.818 0 5.42-4.398 9.818-9.818 9.818z"/>
+        </svg>
+        Enviar respuestas por WhatsApp
+      </a>
+    </div>
+  `;
+  document.getElementById('screens').appendChild(el);
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────
+function showScreen(idx) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active', 'exit');
+  });
+
+  const id = idx === -1 ? 'screen--1' : idx >= TOTAL ? 'screen-final' : `screen-${idx}`;
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+
+  // topbar
+  const topbar = document.getElementById('topbar');
+  if (idx === -1 || idx >= TOTAL) {
+    topbar.style.display = 'none';
+  } else {
+    topbar.style.display = 'block';
+    document.getElementById('counter').textContent = `${idx + 1} / ${TOTAL}`;
+    document.getElementById('progress').style.width = `${((idx + 1) / TOTAL) * 100}%`;
+  }
+
+  // buttons
+  const btnBack = document.getElementById('btn-back');
+  const btnNext = document.getElementById('btn-next');
+
+  btnBack.disabled = idx <= -1;
+
+  if (idx === -1) {
+    btnNext.textContent = 'Empezar';
+    btnNext.disabled = false;
+    btnNext.className = 'btn-next';
+  } else if (idx >= TOTAL) {
+    document.getElementById('bottom-nav').style.display = 'none';
+  } else {
+    btnNext.textContent = idx === TOTAL - 1 ? 'Finalizar' : 'Siguiente';
+    btnNext.className = 'btn-next';
+    updateNextBtn(idx);
+  }
+}
+
+function updateNextBtn(idx) {
+  const q = questions[idx];
+  const btnNext = document.getElementById('btn-next');
+  if (!q) return;
+
+  if (q.optional) {
+    btnNext.disabled = false;
+    return;
+  }
+
+  const ans = answers[idx];
+  if (q.type === 'single') {
+    btnNext.disabled = ans === undefined;
+  } else if (q.type === 'multi') {
+    btnNext.disabled = !ans || ans.length === 0;
+  } else {
+    const inp = document.getElementById(`input-${idx}`);
+    btnNext.disabled = !inp || !inp.value.trim();
+  }
+}
+
+function goNext() {
+  if (current === -1) {
+    current = 0;
+    showScreen(0);
+    return;
+  }
+  if (current >= TOTAL) return;
+
+  // save text/number
+  const q = questions[current];
+  if (q && (q.type === 'text' || q.type === 'number' || q.type === 'textarea')) {
+    const inp = document.getElementById(`input-${current}`);
+    if (inp) answers[current] = inp.value.trim();
+  }
+
+  current++;
+  showScreen(current);
+}
+
+function goBack() {
+  if (current <= 0) {
+    current = -1;
+    showScreen(-1);
+    return;
+  }
+  current--;
+  showScreen(current);
+
+  // restore text
+  const q = questions[current];
+  if (q && (q.type === 'text' || q.type === 'number' || q.type === 'textarea')) {
+    const inp = document.getElementById(`input-${current}`);
+    if (inp && answers[current] !== undefined) inp.value = answers[current];
+  }
+}
+
+function skipQuestion(idx) {
+  answers[idx] = '—';
+  current++;
+  showScreen(current);
+}
+
+// ─── INPUT HANDLERS ───────────────────────────────────────────────────────
+function selectSingle(qi, oi) {
+  answers[qi] = questions[qi].opts[oi];
+  document.querySelectorAll(`.opt[data-qi="${qi}"]`).forEach((el, i) => {
+    el.classList.toggle('selected', i === oi);
+  });
+  updateNextBtn(qi);
+  // auto-advance after short delay
+  setTimeout(() => { if (current === qi) goNext(); }, 320);
+}
+
+function toggleMulti(qi, oi) {
+  if (!answers[qi]) answers[qi] = [];
+  const val = questions[qi].opts[oi];
+  const idx2 = answers[qi].indexOf(val);
+  if (idx2 === -1) answers[qi].push(val);
+  else answers[qi].splice(idx2, 1);
+
+  document.querySelectorAll(`.opt[data-qi="${qi}"]`).forEach((el, i) => {
+    el.classList.toggle('selected', answers[qi].includes(questions[qi].opts[i]));
+  });
+  updateNextBtn(qi);
+}
+
+function onTextInput(qi) {
+  const inp = document.getElementById(`input-${qi}`);
+  if (inp) answers[qi] = inp.value.trim();
+  updateNextBtn(qi);
+}
+
+// ─── WHATSAPP ─────────────────────────────────────────────────────────────
+function sendWhatsApp() {
+  let msg = "🦌 *INPUT PARA EL ASISTENTE DE WHATSAPP*\n\n";
+
+  let lastBlock = null;
+  questions.forEach((q, i) => {
+    if (q.block !== lastBlock) {
+      msg += `\n*── ${BLOQUE[q.block]} ──*\n`;
+      lastBlock = q.block;
+    }
+    const ans = answers[i];
+    let ansStr = '—';
+    if (ans !== undefined && ans !== '—') {
+      ansStr = Array.isArray(ans) ? ans.join(', ') : String(ans);
+    }
+    msg += `*${q.q}*\n${ansStr}\n\n`;
+  });
+
+  const phone = "34644917076";
+  const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
